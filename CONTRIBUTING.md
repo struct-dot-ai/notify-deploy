@@ -43,9 +43,9 @@ keys, tokens, customer data or private logs in commits, comments or screenshots.
 Open a draft while work is in progress. When ready, mark the pull request ready
 for review and request a maintainer. Describe what changed, why, how to
 reproduce it, what you expected, what you saw and any limits. Include a
-`## Live verification` section (or explain why runtime verification is not
-needed for documentation, test or CI-only changes) and link the exact CI step
-when it demonstrates the change.
+`## Live verification` section with the method, environment, steps and results
+beyond unit tests and CI, or explain why it is not needed for changes limited
+to documentation, tests, comments or formatting.
 
 Reply in the relevant thread with the fix, evidence or reason you disagree, and
 resolve conversations once addressed. A human code owner listed in
