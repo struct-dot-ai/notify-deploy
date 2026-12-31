@@ -15,8 +15,11 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
       - run: bash tests/run.sh
 
   # Per-service workflow calling a shared deploy workflow; two services share a
@@ -31,8 +34,11 @@ jobs:
   # The step lives inside the customer's own composite action.
   nested-composite:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
       - run: bash tests/start_mock.sh
       - uses: ./tests/wrapper
         with: { service: checkout, target: prod, commit: abcdef1234567, api-url: '${{ env.STRUCT_TEST_URL }}' }
@@ -48,8 +54,11 @@ jobs:
   # Deploy whose commit is passed in rather than taken from github.sha.
   dispatch-override:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
       - run: bash tests/start_mock.sh
       - id: notify
         uses: ./
@@ -65,8 +74,11 @@ jobs:
   # Report the job's outcome with if: always().
   job-status:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
       - run: bash tests/start_mock.sh
       - run: echo deploying
       - if: always()
@@ -81,10 +93,13 @@ jobs:
   # Self-hosted style runner container: bash and curl, no jq, no node on PATH.
   minimal-container:
     runs-on: ubuntu-latest
-    container: debian:bookworm-slim
+    timeout-minutes: 10
+    container: debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c
     steps:
       - run: apt-get update -qq && apt-get install -y -qq --no-install-recommends curl ca-certificates python3 > /dev/null
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
       - run: "! command -v jq"
       - run: bash tests/start_mock.sh
       - id: notify
@@ -100,8 +115,11 @@ jobs:
   # Struct unreachable or key wrong: the deploy job must stay green.
   never-breaks-deploys:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
       - id: down
         uses: ./
         with:
@@ -113,6 +131,9 @@ jobs:
   # The action only uses bash builtins, curl and coreutils.
   no-extra-tools:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
       - run: "! grep -vE '^[[:space:]]*#' notify.sh | grep -nE '\\b(jq|python3?|node|npx)\\b'"
