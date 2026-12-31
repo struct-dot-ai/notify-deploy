@@ -7,6 +7,8 @@ import re
 import unicodedata
 from pathlib import Path
 
+from findings import parse_patch
+
 SCHEMA = json.loads(Path(__file__).with_name("schema.json").read_text(encoding="utf-8"))
 DEFS = SCHEMA["$defs"]
 LEVELS = {"INFO": "ℹ️ **INFO**", "WARNING": "⚠️ **WARNING**", "ERROR": "❌ **ERROR**"}
@@ -91,26 +93,9 @@ def path_ok(path):
 
 
 def complete_patch(patch, counts):
-    # Count both sides of each hunk. A truncated context line can leave + and - totals intact.
-    old = new = additions = deletions = 0
-    for line in patch.rstrip("\n").split("\n"):
-        header = re.fullmatch(r"@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@.*", line)
-        if header:
-            if old or new:
-                return False
-            old, new = int(header[1] or 1), int(header[2] or 1)
-        elif line == r"\ No newline at end of file":
-            continue
-        elif line and line[0] in " +-":
-            old -= line[0] != "+"
-            new -= line[0] != "-"
-            additions += line[0] == "+"
-            deletions += line[0] == "-"
-            if min(old, new) < 0:
-                return False
-        else:
-            return False
-    return old == new == 0 and (additions, deletions) == counts and sum(counts) > 0
+    # Share the unified-diff parser so placement and completeness enforce the same hunk grammar.
+    parsed = parse_patch(patch)
+    return bool(parsed) and parsed[1:] == counts and sum(counts) > 0
 
 
 PROSE = (".md", ".mdx", ".rst", ".txt")
@@ -254,6 +239,7 @@ def history(c):
         )
         require(d["id"] not in ids)
         ids.add(d["id"])
+        require((d["confirmation_comment_id"] == 0) == (d["confirmation_kind"] == ""))
         require(re.fullmatch("[a-f0-9]{64}" if d["confirmation_comment_id"] else "(?:description:[a-f0-9]{64})?", d["reply_hash"]))
     for row in old["requirements"]:
         require(row.keys() == {"key", "title", "change", "gaps"})
@@ -271,16 +257,24 @@ def replies(c, old):
     prefix = f"https://github.com/{c['repository']}/pull/{c['number']}#"
     seen = dict(old.get("seen", {}))
     comments = {}
-    ids = set()
+    keys = set()
     for comment in c["comments"]:
         number = comment["id"]
-        require(type(number) is int and number > 0 and number not in ids)
-        ids.add(number)
+        require(type(number) is int and number > 0)
         url = comment["url"]
         match = COMMENT.fullmatch(url.removeprefix(prefix)) if url.startswith(prefix) else None
         if not match or str(number) != match[2]:
+            key = (comment.get("kind"), number)
+            require(key not in keys)
+            keys.add(key)
             continue
         stream = match[1]
+        kind = STREAMS[stream]
+        if "kind" in comment:
+            require(comment["kind"] == kind)
+        key = (kind, number)
+        require(key not in keys)
+        keys.add(key)
         seen[stream] = max(seen.get(stream, 0), number)
         author = comment["author"].casefold()
         if (
@@ -290,7 +284,7 @@ def replies(c, old):
             and author not in {"codex", "copilot", "dependabot", "github-actions"}
         ):
             require(type(comment["body"]) is str)
-            comments[number] = (stream, comment)
+            comments[key] = (stream, comment)
     return seen, comments
 
 
@@ -322,18 +316,27 @@ def decisions(result, old, state, comments, warnings, context):
             label = f"{prefix}{issued[prefix]}"
         same = last and all(last[k] == item[k] for k in ("title", "before", "after"))
         number = item["confirmation_comment_id"]
+        conf_kind = item["confirmation_kind"]
         quote = item["confirmation_quote"]
+        require((number == 0) == (conf_kind == ""))
         require(not number or quote.strip())
-        record = {**item, "id": label, "confirmation_comment_id": 0, "reply_hash": ""}
+        record = {
+            **item,
+            "id": label,
+            "confirmation_comment_id": 0,
+            "confirmation_kind": "",
+            "reply_hash": "",
+        }
         del record["confirmation_quote"]
         if not number and context.get("maintainer_description") is True:
             if cited(context["description"], quote):
                 record["reply_hash"] = "description:" + hashlib.sha256(quote.encode()).hexdigest()
-        elif number in comments:
-            _, reply = comments[number]
+        elif (conf_kind, number) in comments:
+            _, reply = comments[(conf_kind, number)]
             if cited(reply["body"], quote):
                 record.update(
                     confirmation_comment_id=number,
+                    confirmation_kind=conf_kind,
                     reply_hash=hashlib.sha256(json.dumps(reply, sort_keys=True).encode()).hexdigest(),
                 )
         state["decisions"].append(record)

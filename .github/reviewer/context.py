@@ -188,7 +188,7 @@ def review_context(api, event, bot, *, reviewed_head=None):
             }
         )
     # IDs for issue comments, review replies and reviews are separate sequences.
-    if len({n["id"] for n in discussion}) != len(discussion):
+    if len({(n["kind"], n["id"]) for n in discussion}) != len(discussion):
         raise ValueError("Ambiguous discussion IDs")
     threads, metadata = api.discussion(number)
     # A PR can be edited by someone other than its author. Cross-check

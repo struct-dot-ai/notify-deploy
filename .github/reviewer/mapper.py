@@ -156,7 +156,10 @@ def _anchors(lines):
 
 
 def _symbol(source, symbol):
-    """Recognize common declarations without importing or running any target code."""
+    """Best-effort static line scan for common declarations without executing target code.
+
+    Does not lex multiline comments or multiline string literals.
+    """
     name = re.escape(symbol)
     return bool(
         re.search(
