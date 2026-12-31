@@ -49,8 +49,11 @@ and updates the matrix. Both reviews remain comments.
    write, contents write, merge, administration, or organization access.
 2. By default, the workflow uses the existing organization-level secrets
    `PR_REVIEW_GH_APP_CLIENT_ID`, `PR_REVIEW_GH_APP_PRIVATE_KEY` and
-   `AZURE_OPENAI_KEY`, organization variable `PR_REVIEW_BOT`, and the Azure OpenAI
-   resource `homestead-ai-eastus2` (deployment `gpt-6.1-sol`).
+   `AZURE_OPENAI_KEY` and organization variable `PR_REVIEW_BOT`. Set
+   `STRUCT_REVIEW_AZURE_RESOURCE` (as an organization, repository or
+   `struct-review` environment variable) to the approved Azure OpenAI resource
+   name hosting deployment `gpt-6.1-sol`; the workflow fails closed if it is
+   unset or malformed.
 3. To scope credentials strictly to the `struct-review` environment (matching
    `struct-dot-ai/struct`), create the `struct-review` environment restricted to
    the `main` branch and optionally override with environment variables

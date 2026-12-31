@@ -56,6 +56,11 @@ class Workflow(unittest.TestCase):
         self.assertNotIn("permissions:", feedback)
         self.assertLess(feedback.index("run.py validate"), feedback.index("permission-pull-requests: write"))
         self.assertIn("environment: struct-review", feedback)
+        self.assertIn("AZURE_RESOURCE: ${{ vars.STRUCT_REVIEW_AZURE_RESOURCE }}\n", feedback)
+        self.assertIn(
+            "responses-api-endpoint: https://${{ vars.STRUCT_REVIEW_AZURE_RESOURCE }}.openai.azure.com/openai/v1/responses\n",
+            feedback,
+        )
 
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
