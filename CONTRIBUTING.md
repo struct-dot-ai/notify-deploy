@@ -17,8 +17,8 @@ local environment. You can contribute without a hosted Struct account.
    failure path as well as the successful one. Update [README.md](README.md) and
    [action.yml](action.yml) descriptions in the same pull request when behavior,
    inputs, outputs or defaults change.
-3. Run the local test suite from the repository root (requires `bash`, `curl`
-   and `python3` for the mock Struct API):
+3. Run the local test suite from the repository root (requires `bash`, `curl`,
+   `shasum` and `python3`; Python runs the mock Struct API):
 
 ```sh
 bash tests/run.sh
