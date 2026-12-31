@@ -286,7 +286,7 @@ def replies(c, old):
         if (
             comment["maintainer"] is True
             and LOGIN.fullmatch(author)
-            and not author.endswith("bot")
+            and not author.endswith("[bot]")
             and author not in {"codex", "copilot", "dependabot", "github-actions"}
         ):
             require(type(comment["body"]) is str)

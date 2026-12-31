@@ -18,7 +18,7 @@ alone, explain why runtime proof is unnecessary and say what you checked.
 | Inputs, outputs or defaults | Exercise valid, missing and invalid inputs (including `fail-on-error: 'true'` and `'false'`) and confirm `README.md` and `action.yml` match. |
 | Minimal container / dependency constraints | Confirm `no-extra-tools` and `minimal-container` pass without `jq`, Python or Node in `notify.sh`. |
 | Mock server or test harness (`tests/`) | Run `bash tests/run.sh` and link the CI test run showing the updated assertions exercised. |
-| Review bot or policy (`.github/reviewer/`, `struct-review.yml`) | Run `python3 -I .github/reviewer/mapper.py check --root .`, `python3 -B -m unittest discover -s .github/reviewer` and `python3 -B .github/reviewer/test_trial.py`. |
+| Review bot or policy (`.github/reviewer/`, `struct-review.yml`) | Run `python3 -I .github/reviewer/mapper.py check --root .`, `python3 -B -m unittest discover -s .github/reviewer` and `python3 -B .github/reviewer/test_trial.py`. For workflow or delivery changes, also run a live `STRUCT_REVIEW_MODE=feedback` pass in staging or on a disposable PR after merge following the [event delivery checklist](reviewer/README.md#verify-event-delivery) before enabling `approve`. |
 | CI workflow | Link a workflow run that exercised the changed job or step and show its outcome. |
 | Documentation only | Explain why runtime proof is unnecessary and note what you verified (for example links or command accuracy). |
 

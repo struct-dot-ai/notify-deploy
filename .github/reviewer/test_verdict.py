@@ -614,6 +614,9 @@ class ConfirmationTests(unittest.TestCase):
         self.assertEqual(evaluate(self.result, snapshot(comments=[reply(body)]))["verdict"], "APPROVE")
 
     def test_association_authority_and_comment_integrity(self):
+        self.assertEqual(
+            self.review(reply(NATURAL, author="janebot"))["verdict"], "APPROVE"
+        )
         for changes in (
             {"author": "Contributor", "maintainer": False},
             {"author": "review[bot]"},
