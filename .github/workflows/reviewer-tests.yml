@@ -1,0 +1,23 @@
+name: reviewer tests
+on:
+  push:
+    branches-ignore: ['gh-readonly-queue/**']
+  pull_request:
+  merge_group:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reviewer-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Check engineering page mappings and run reviewer unit tests
+        run: |
+          python3 -I .github/reviewer/mapper.py check --root .
+          python3 -B -m unittest discover -s .github/reviewer
